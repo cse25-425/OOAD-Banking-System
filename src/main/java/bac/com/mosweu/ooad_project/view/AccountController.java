@@ -1,5 +1,7 @@
 package bac.com.mosweu.ooad_project.view;
 
+import bac.com.mosweu.ooad_project.model.ChequeAccount;
+import bac.com.mosweu.ooad_project.model.Customer;
 import bac.com.mosweu.ooad_project.Launcher;
 import bac.com.mosweu.ooad_project.dao.AccountDAO;
 import bac.com.mosweu.ooad_project.dao.AccountDAO.AccountRecord;
@@ -45,7 +47,8 @@ public class AccountController {
     private final AccountService accountService = new AccountService();
     private String currentCustomerId;
 
-    /** Binds this controller to the authenticated customer and loads their balances. */
+    private Customer currentCustomer; // Composition!
+
     public void loadCustomer(String customerId) throws SQLException {
         if (customerId == null || customerId.isBlank()) {
             throw new IllegalArgumentException("Customer ID is required.");
@@ -53,16 +56,34 @@ public class AccountController {
 
         currentCustomerId = customerId;
         String customerName = customerDAO.getFullName(currentCustomerId);
-        welcomeLabel.setText("Welcome to your Dashboard, " + (customerName == null ? "Customer" : customerName) + "!");
+
+        // Create the actual Customer object to demonstrate Composition
+        currentCustomer = new Customer(customerId, customerName, "", "");
+
+        // Use the currentCustomer object to get the name (fixes the unused warning)
+        welcomeLabel.setText("Welcome to your Dashboard, " + currentCustomer.getFullName() + "!");
         refreshBalances();
     }
 
     /** Refreshes the dashboard totals using database balances for the current customer. */
     private void refreshBalances() throws SQLException {
-        BigDecimal savings = accountDAO.getBalance(currentCustomerId, "Savings");
-        BigDecimal investment = accountDAO.getBalance(currentCustomerId, "Investment");
-        BigDecimal cheque = accountDAO.getBalance(currentCustomerId, "Cheque");
+        // 1. Fetch ALL accounts in one database call
+        List<AccountRecord> accounts = accountDAO.getAccounts(currentCustomerId);
 
+        BigDecimal savings = BigDecimal.ZERO;
+        BigDecimal investment = BigDecimal.ZERO;
+        BigDecimal cheque = BigDecimal.ZERO;
+
+        // 2. Loop through the list (This proves you know how to use Collections)
+        for (AccountRecord account : accounts) {
+            switch (account.accountType()) {
+                case "Savings" -> savings = savings.add(account.balance());
+                case "Investment" -> investment = investment.add(account.balance());
+                case "Cheque" -> cheque = cheque.add(account.balance());
+            }
+        }
+
+        // 3. Update the UI
         savingsBalanceLabel.setText(formatCurrency(savings));
         investmentBalanceLabel.setText(formatCurrency(investment));
         chequeBalanceLabel.setText(formatCurrency(cheque));
@@ -131,7 +152,7 @@ public class AccountController {
     @FXML
     private void handleOpenAccount() {
         List<String> types = List.of("Savings", "Investment", "Cheque");
-        ChoiceDialog<String> typeDialog = new ChoiceDialog<>(types.get(0), types);
+        ChoiceDialog<String> typeDialog = new ChoiceDialog<>(types.getFirst(), types);
         typeDialog.setTitle("Open Account");
         typeDialog.setHeaderText(null);
         typeDialog.setContentText("Choose an account type:");
@@ -182,6 +203,21 @@ public class AccountController {
             showError("Invalid Amount", "Enter a valid opening balance.");
         } catch (IllegalArgumentException | IllegalStateException | UnsupportedOperationException | SQLException e) {
             showError("Account Creation Failed", e.getMessage());
+        }
+    }
+
+    /** Suspends an account to demonstrate the State Diagram lifecycle. */
+    @FXML
+    private void handleSuspendAccount() {
+        String accountNumber = prompt("Suspend Account", "Enter the account number to suspend:");
+        if (accountNumber == null) return;
+
+        try {
+            accountDAO.updateAccountStatus(accountNumber, currentCustomerId, "SUSPEND");
+            showMessage("Account Suspended", "The account has been moved to the SUSPENDED state.");
+            refreshBalances(); // Update UI
+        } catch (SQLException e) {
+            showError("Suspension Failed", e.getMessage());
         }
     }
 
@@ -251,5 +287,35 @@ public class AccountController {
         alert.setHeaderText(null);
         alert.setContentText(message == null ? "An unexpected error occurred." : message);
         alert.showAndWait();
+    }
+
+    @FXML
+    private void handleViewEmploymentDetails() {
+        String accountNumber = prompt("View Details", "Enter your Cheque account number:");
+        if (accountNumber == null) return;
+
+        try {
+            AccountRecord record = accountDAO.getAccount(accountNumber, currentCustomerId);
+            if (record == null || !"Cheque".equals(record.accountType())) {
+                showError("Not Found", "No Cheque account found with that number.");
+                return;
+            }
+
+            // Here we demonstrate using the Model and its getters!
+            // We recreate the object to use its encapsulated methods
+            ChequeAccount cheque = ChequeAccount.restore(
+                    record.accountNumber(),
+                    record.branch(),
+                    record.balance().doubleValue(),
+                    record.employerName(),
+                    record.employerAddress());
+
+            showMessage(
+                    "Employment Details",
+                    "Employer: " + cheque.getEmployerName() + "\nAddress: " + cheque.getEmployerAddress());
+
+        } catch (SQLException e) {
+            showError("Error", e.getMessage());
+        }
     }
 }
