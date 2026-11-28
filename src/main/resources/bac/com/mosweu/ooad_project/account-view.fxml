@@ -30,8 +30,8 @@
             <Button onAction="#handleDeposit" styleClass="menu-button" text="Deposit Funds"/>
             <Button onAction="#handleWithdraw" styleClass="menu-button" text="Withdraw Funds"/>
             <Button onAction="#handleTransactionHistory" styleClass="menu-button" text="Transaction History"/>
-            <Button text="Suspend Account" onAction="#handleSuspendAccount"/>
-            <Button text="View Employment Details" onAction="#handleViewEmploymentDetails"/>
+            <Button onAction="#handleSuspendAccount" styleClass="menu-button" text="Suspend Account"/>
+            <Button onAction="#handleViewEmploymentDetails" styleClass="menu-button" text="View Employment Details"/>
         </VBox>
     </left>
 
