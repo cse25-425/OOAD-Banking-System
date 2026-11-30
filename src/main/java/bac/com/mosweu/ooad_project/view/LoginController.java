@@ -54,6 +54,7 @@ public class LoginController {
         }
     }
 
+    /** Opens the registration screen without changing the customer's login state. */
     @FXML
     private void handleRegister() {
         try {

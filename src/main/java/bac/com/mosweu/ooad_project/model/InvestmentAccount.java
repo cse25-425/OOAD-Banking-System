@@ -12,6 +12,7 @@ public class InvestmentAccount extends Account {
         this(accountNumber, branch, initialBalance, true);
     }
 
+    /** Internal constructor that controls whether the BWP 500 opening-deposit rule is enforced. */
     private InvestmentAccount(String accountNumber, String branch, double initialBalance, boolean opening) {
         super(accountNumber, branch, initialBalance);
         if (opening && initialBalance < MINIMUM_DEPOSIT) {

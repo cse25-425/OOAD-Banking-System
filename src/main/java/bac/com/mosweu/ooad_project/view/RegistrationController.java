@@ -33,6 +33,7 @@ public class RegistrationController {
     @FXML
     private PasswordField confirmPasswordField;
 
+    /** Validates the form, creates a customer, and opens the login screen. */
     @FXML
     private void handleRegister() {
         String firstName = value(firstNameField);
@@ -63,6 +64,7 @@ public class RegistrationController {
         }
     }
 
+    /** Returns from registration to the login screen. */
     @FXML
     private void handleBackToLogin() {
         try {
@@ -72,16 +74,19 @@ public class RegistrationController {
         }
     }
 
+    /** Loads and displays the login scene. */
     private void showLogin() throws IOException {
         FXMLLoader loader = new FXMLLoader(Launcher.class.getResource("login-view.fxml"));
         Stage stage = (Stage) usernameField.getScene().getWindow();
         stage.setScene(new Scene(loader.load(), 400, 300));
     }
 
+    /** Reads a text field and trims it, returning an empty string for a null value. */
     private static String value(TextField field) {
         return field.getText() == null ? "" : field.getText().trim();
     }
 
+    /** Creates and displays a modal JavaFX alert for registration feedback. */
     private void show(Alert.AlertType type, String title, String message) {
         Alert alert = new Alert(type);
         alert.setTitle(title);

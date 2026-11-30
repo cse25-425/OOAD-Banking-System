@@ -23,6 +23,7 @@ public abstract class Account implements ITransaction {
         this.balance = initialBalance;
     }
 
+    /** Adds a positive amount after confirming that the account is active. */
     @Override
     public void deposit(double amount) {
         requireActive();
@@ -69,16 +70,19 @@ public abstract class Account implements ITransaction {
         status = AccountStatus.CLOSED;
     }
 
+    /** Ensures that a transaction is attempted only on an active account. */
     private void requireActive() {
         requireStatus(AccountStatus.ACTIVE, "Transactions require an active account.");
     }
 
+    /** Verifies that the account is currently in the expected lifecycle state. */
     private void requireStatus(AccountStatus expected, String message) {
         if (status != expected) {
             throw new IllegalStateException(message);
         }
     }
 
+    /** Rejects zero, negative, or non-finite monetary amounts. */
     private static void requirePositiveAmount(double amount) {
         if (!Double.isFinite(amount) || amount <= 0) {
             throw new IllegalArgumentException("Amount must be greater than zero.");

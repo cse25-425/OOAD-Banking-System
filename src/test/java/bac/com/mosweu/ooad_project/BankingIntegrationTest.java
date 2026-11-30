@@ -20,8 +20,10 @@ import java.time.YearMonth;
 
 /** Executable integration smoke test for persistence, account rules, and authentication. */
 public final class BankingIntegrationTest {
+    /** Prevents instantiation because this class is run only through its main entry point. */
     private BankingIntegrationTest() {}
 
+    /** Runs the integration smoke checks against a temporary H2 database and prints the result. */
     public static void main(String[] args) throws Exception {
         Path temporaryDirectory = Files.createTempDirectory("banking-integration-");
         Path databaseBase = temporaryDirectory.resolve("bankdb");
@@ -47,6 +49,7 @@ public final class BankingIntegrationTest {
         }
     }
 
+    /** Executes authentication, persistence, interest, transaction, and lifecycle checks. */
     private static void runChecks() throws Exception {
         DatabaseInitializer.initialize();
         CustomerDAO customers = new CustomerDAO();
@@ -132,6 +135,7 @@ public final class BankingIntegrationTest {
         check(savingsWithdrawalRejected, "savings withdrawal rule is enforced");
     }
 
+    /** Creates an older database layout to verify schema migration and password migration behavior. */
     private static void createLegacySchema(Path databaseBase) throws Exception {
         String url = "jdbc:h2:file:" + databaseBase.toAbsolutePath().toString().replace('\\', '/');
         try (Connection conn = DriverManager.getConnection(url, "sa", "");
@@ -177,6 +181,7 @@ public final class BankingIntegrationTest {
         }
     }
 
+    /** Reads a persisted account-type balance and verifies it equals the expected value. */
     private static void checkBalance(AccountDAO dao, String customerId, String accountType, String expected)
             throws Exception {
         check(
@@ -184,6 +189,7 @@ public final class BankingIntegrationTest {
                 accountType + " balance matches");
     }
 
+    /** Throws a descriptive assertion failure when an integration condition is false. */
     private static void check(boolean condition, String description) {
         if (!condition) {
             throw new AssertionError("Integration check failed: " + description);

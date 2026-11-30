@@ -16,6 +16,7 @@ public final class PasswordHasher {
     private static final int KEY_BITS = 256;
     private static final SecureRandom RANDOM = new SecureRandom();
 
+    /** Prevents instantiation because this class exposes only static utility operations. */
     private PasswordHasher() {}
 
     /** Creates a salted, versioned password hash suitable for database storage. */
@@ -66,6 +67,7 @@ public final class PasswordHasher {
         return storedValue != null && storedValue.startsWith(PREFIX + "$");
     }
 
+    /** Computes the PBKDF2-HMAC-SHA-256 key for a password, salt, and iteration count. */
     private static byte[] derive(char[] password, byte[] salt, int iterations) {
         PBEKeySpec spec = new PBEKeySpec(password, salt, iterations, KEY_BITS);
         try {

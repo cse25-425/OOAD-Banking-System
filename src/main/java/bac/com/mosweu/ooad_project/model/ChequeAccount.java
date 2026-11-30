@@ -13,6 +13,7 @@ public class ChequeAccount extends Account {
         this(accountNumber, branch, initialBalance, employerName, employerAddress, true);
     }
 
+    /** Builds the cheque account with an option to skip employment validation during restoration. */
     private ChequeAccount(
             String accountNumber,
             String branch,
@@ -38,10 +39,12 @@ public class ChequeAccount extends Account {
         return new ChequeAccount(accountNumber, branch, currentBalance, employerName, employerAddress, false);
     }
 
+    /** Returns the name of the employer supplied for this cheque account. */
     public String getEmployerName() {
         return employerName;
     }
 
+    /** Returns the address of the employer supplied for this cheque account. */
     public String getEmployerAddress() {
         return employerAddress;
     }

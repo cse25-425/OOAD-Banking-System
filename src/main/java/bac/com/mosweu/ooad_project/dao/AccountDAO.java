@@ -389,6 +389,7 @@ public class AccountDAO {
     }
 
     /** Applies a balance change only to the owner's account and rolls back if recording fails. */
+    /** Performs a validated deposit or withdrawal and balance-history update in one transaction. */
     private void changeBalance(String accountNumber, String customerId, BigDecimal amount, boolean withdrawal)
             throws SQLException {
 
@@ -448,6 +449,7 @@ public class AccountDAO {
         }
     }
 
+    /** Rejects blank or missing account field values before database access. */
     private static void requireText(String value, String field) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(field + " is required.");

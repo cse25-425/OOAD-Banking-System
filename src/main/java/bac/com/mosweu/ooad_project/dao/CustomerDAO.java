@@ -99,6 +99,7 @@ public class CustomerDAO {
         }
     }
 
+    /** Updates failed-login counters and creates or resets the temporary account lock. */
     private void recordFailedLogin(Connection conn, String customerId, int previousAttempts, Timestamp previousLock)
             throws SQLException {
         boolean lockExpired =
@@ -185,12 +186,14 @@ public class CustomerDAO {
         }
     }
 
+    /** Rejects blank or missing customer field values before database access. */
     private static void requireText(String value, String field) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(field + " is required.");
         }
     }
 
+    /** Confirms that an update or delete affected exactly one customer record. */
     private static void requireOneUpdated(int rowCount, String message) throws SQLException {
         if (rowCount != 1) {
             throw new SQLException(message);

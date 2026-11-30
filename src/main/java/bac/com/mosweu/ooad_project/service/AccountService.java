@@ -14,10 +14,12 @@ import java.sql.SQLException;
 public class AccountService {
     private final AccountDAO accountDAO;
 
+    /** Creates the service using the application's standard account DAO. */
     public AccountService() {
         this(new AccountDAO());
     }
 
+    /** Allows tests or callers to supply a specific account DAO implementation. */
     AccountService(AccountDAO accountDAO) {
         this.accountDAO = accountDAO;
     }
@@ -79,6 +81,7 @@ public class AccountService {
         }
     }
 
+    /** Converts persisted account data and type information into the matching domain model. */
     private static Account createModel(
             String accountNumber,
             String accountType,
@@ -101,6 +104,7 @@ public class AccountService {
         };
     }
 
+    /** Recreates a persisted lifecycle state on the in-memory account model. */
     private static void restoreStatus(Account account, String status) {
         switch (status) {
             case "ACTIVE" -> account.activate();

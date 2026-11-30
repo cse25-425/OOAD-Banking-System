@@ -49,6 +49,7 @@ public class AccountController {
 
     private Customer currentCustomer; // Composition!
 
+    /** Loads the signed-in customer's identity and refreshes the dashboard balances. */
     public void loadCustomer(String customerId) throws SQLException {
         if (customerId == null || customerId.isBlank()) {
             throw new IllegalArgumentException("Customer ID is required.");
@@ -289,6 +290,7 @@ public class AccountController {
         alert.showAndWait();
     }
 
+    /** Retrieves and displays the employer details associated with a cheque account. */
     @FXML
     private void handleViewEmploymentDetails() {
         String accountNumber = prompt("View Details", "Enter your Cheque account number:");

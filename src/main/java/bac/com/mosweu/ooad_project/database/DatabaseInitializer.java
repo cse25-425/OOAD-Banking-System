@@ -93,6 +93,7 @@ public class DatabaseInitializer {
         }
     }
 
+    /** Checks for and adds the account balance constraint if it is missing from an older schema. */
     private static void ensureAccountBalanceConstraint(Connection conn) throws SQLException {
         boolean hasBalanceCheck = false;
         try (Statement query = conn.createStatement();
@@ -126,6 +127,7 @@ public class DatabaseInitializer {
         }
     }
 
+    /** Migrates the transaction type check constraint to include monthly interest entries. */
     private static void ensureTransactionTypeConstraint(Connection conn) throws SQLException {
         List<String> constraintsToReplace = new ArrayList<>();
         boolean supportsInterest = false;
